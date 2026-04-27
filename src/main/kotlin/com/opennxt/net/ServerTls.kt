@@ -19,7 +19,6 @@ import javax.net.ssl.KeyManagerFactory
 object ServerTls {
     private val logger = KotlinLogging.logger {}
 
-    private const val PFX_PASSWORD = "opennxt-dev"
     private const val MANAGED_ROOT_SUBJECT = "CN=OpenNXT Local Root"
     private val LEGACY_BACKEND_CERTIFICATE_HOSTS = listOf("lobby45a.runescape.com", "lobby46a.runescape.com")
 
@@ -144,7 +143,7 @@ object ServerTls {
 
         logger.info { "Loading backend TLS certificate for host $configuredHost from $pfxPath" }
 
-        val password = PFX_PASSWORD.toCharArray()
+        val password = OpenNXT.config.pfxPassword.toCharArray()
         val keyStore = KeyStore.getInstance("PKCS12")
         Files.newInputStream(pfxPath).use { input ->
             keyStore.load(input, password)

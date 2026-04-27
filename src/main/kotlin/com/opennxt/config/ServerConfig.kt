@@ -68,6 +68,7 @@ class ServerConfig : TomlConfig() {
     var hostname = "localhost"
     var gameHostname = "localhost"
     var configUrl = "http://content.runescape.com:8080/jav_config.ws?binaryType=6&hostRewrite=0&gameHostRewrite=1"
+    var pfxPassword = "opennxt-dev"
 
     var build = 947
     var lobbyBootstrap = LobbyBootstrap()
@@ -86,6 +87,7 @@ class ServerConfig : TomlConfig() {
         map["hostname"] = hostname
         map["gameHostname"] = gameHostname
         map["configUrl"] = configUrl
+        map["pfxPassword"] = pfxPassword
         map["build"] = build
         map["lobby"] = mapOf(
             "loginResponse" to mapOf(
@@ -141,6 +143,7 @@ class ServerConfig : TomlConfig() {
         hostname = toml.getString("hostname", hostname)
         gameHostname = toml.getString("gameHostname", gameHostname)
         configUrl = toml.getString("configUrl", configUrl)
+        pfxPassword = toml.getString("pfxPassword", pfxPassword)
         build = toml.getLong("build", build.toLong()).toInt()
 
         val networking = toml.getTable("networking")
