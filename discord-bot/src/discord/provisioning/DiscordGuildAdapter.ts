@@ -94,9 +94,7 @@ export class DiscordGuildAdapter implements ProvisioningAdapter {
       return;
     }
 
-    for (const message of messages) {
-      await textChannel.send(message);
-    }
+    await Promise.all(messages.map(m => textChannel.send(m)));
   }
 
   private async findChannel(name: string, type: ChannelType) {
