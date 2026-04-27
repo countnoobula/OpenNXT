@@ -109,8 +109,10 @@ export class GitHubWebhookService {
 
     const release = payload.release;
     const description = `${release.name || release.tag_name}\n${release.html_url}`;
-    await this.announcer.send("github-feed", "Release Published", description, "Green");
-    await this.announcer.send("announcements", "OpenNXT Release", description, "Green");
+    await Promise.all([
+      this.announcer.send("github-feed", "Release Published", description, "Green"),
+      this.announcer.send("announcements", "OpenNXT Release", description, "Green")
+    ]);
   }
 
   private async publishWorkflowRun(payload: any) {
