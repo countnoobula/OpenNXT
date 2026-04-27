@@ -80,7 +80,7 @@ export class GuildProvisioner {
       );
       this.store.upsertBinding("category", category.name, category.id);
 
-      for (const channelName of categorySpec.channels) {
+      await Promise.all(categorySpec.channels.map(async (channelName) => {
         const channel = await this.adapter.ensureTextChannel({
           name: channelName,
           parentId: category.id,
@@ -93,7 +93,7 @@ export class GuildProvisioner {
         if (seededMessages?.length) {
           await this.adapter.sendSeedMessages(channel.id, seededMessages);
         }
-      }
+      }));
     }
   }
 }
