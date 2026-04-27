@@ -54,15 +54,77 @@ class ReferenceTable(val filesystem: Filesystem, val index: Int) {
     }
 
     fun encode(): ByteBuffer {
-        val buffer = ByteBuffer.allocate(4_000_000) // TODO Is this ever enough? Or not?
-        buffer.put(format.toByte())
-        if (format >= 6) buffer.putInt(version)
-        buffer.put(mask.toByte()) // TODO Generate hash based on files
-
         val hasNames = mask and 0x1 != 0
         val hasWhirlpools = mask and 0x2 != 0
         val hasSizes = mask and 0x4 != 0
         val hasHashes = mask and 0x8 != 0
+
+        val archiveIds = archives.keys.sorted().toIntArray()
+        val archiveFileIds = Array(archives.size) {
+            (archives[archiveIds[it]] ?: throw IllegalStateException("invalid archive id $it")).files.keys
+                .sorted()
+                .toIntArray()
+        }
+
+        var bufferSize = 1 // format
+        if (format >= 6) bufferSize += 4 // version
+        bufferSize += 1 // mask
+
+        val formatIntSize: (Int) -> Int = { value ->
+            if (format >= 7) {
+                if (value >= Short.MAX_VALUE) 4 else 2
+            } else {
+                2
+            }
+        }
+
+        bufferSize += formatIntSize(archives.size)
+        for (i in archiveIds.indices) {
+            bufferSize += formatIntSize(archiveIds[i] - if (i == 0) 0 else archiveIds[i - 1])
+        }
+
+        if (hasNames) {
+            bufferSize += archiveIds.size * 4
+        }
+
+        bufferSize += archiveIds.size * 4 // crcs
+
+        if (hasHashes) {
+            bufferSize += archiveIds.size * 4
+        }
+
+        if (hasWhirlpools) {
+            bufferSize += archiveIds.size * 64
+        }
+
+        if (hasSizes) {
+            bufferSize += archiveIds.size * 8 // compressedSize and uncompressedSize
+        }
+
+        bufferSize += archiveIds.size * 4 // versions
+
+        archiveIds.forEach {
+            bufferSize += formatIntSize((archives[it] ?: throw IllegalStateException("invalid archive id $it")).files.size)
+        }
+
+        for (i in archiveIds.indices) {
+            val fileIds = archiveFileIds[i]
+            for (j in fileIds.indices) {
+                bufferSize += formatIntSize(fileIds[j] - if (j == 0) 0 else fileIds[j - 1])
+            }
+        }
+
+        if (hasNames) {
+            for (i in archiveIds.indices) {
+                val fileIds = archiveFileIds[i]
+                bufferSize += fileIds.size * 4
+            }
+        }
+
+        val buffer = ByteBuffer.allocate(bufferSize)
+        buffer.put(format.toByte())
+        if (format >= 6) buffer.putInt(version)
+        buffer.put(mask.toByte()) // TODO Generate hash based on files
 
         val writeFormatInt: (Int) -> Unit = { value ->
             if (format >= 7) {
@@ -71,8 +133,6 @@ class ReferenceTable(val filesystem: Filesystem, val index: Int) {
                 buffer.putShort(value.toShort())
             }
         }
-
-        val archiveIds = archives.keys.sorted().toIntArray()
 
         writeFormatInt(archives.size)
         for (i in archiveIds.indices) {
@@ -112,12 +172,6 @@ class ReferenceTable(val filesystem: Filesystem, val index: Int) {
 
         archiveIds.forEach {
             buffer.putInt((archives[it] ?: throw IllegalStateException("invalid archive id $it")).version)
-        }
-
-        val archiveFileIds = Array(archives.size) {
-            (archives[archiveIds[it]] ?: throw IllegalStateException("invalid archive id $it")).files.keys
-                .sorted()
-                .toIntArray()
         }
 
         archiveIds.forEach {
