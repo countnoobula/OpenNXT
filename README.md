@@ -3,6 +3,20 @@
 Maintained fork of the RS3 NXT framework originally published as [Techdaan/OpenNXT](https://github.com/Techdaan/OpenNXT).
 This fork keeps the project buildable on a modern toolchain while preserving the existing code and data layout.
 
+## Project Overview
+
+OpenNXT is an educational RuneScape 947 build server. It is primarily built to research the NXT protocol, test UI payloads, and assist in reverse-engineering efforts around the game packets and cache.
+
+The repository contains:
+- The core Kotlin backend server code (`src/`).
+- Protocol buffers and layout files (`data/prot/`).
+- Essential CLI tools (`src/main/kotlin/com/opennxt/tools`).
+- A supportive Discord bot (`discord-bot/`).
+
+**Disclaimer**: This project is intended strictly for educational purposes. It is **not a production-ready** system.
+
+For a deeper dive into how the server is architected, check out the [Architecture Notes](docs/architecture.md), our [Configuration Guide](docs/configuration.md), and [Development Notes](docs/development-notes.md).
+
 ## Repository
 
 - Current fork: [vgcman16/OpenNXT](https://github.com/vgcman16/OpenNXT)
@@ -123,27 +137,27 @@ If the target version is not yet supported, or you are contributing to packet/pr
 
 ## Setup
 
-1. Generate your server RSA keys with `run-tool rsa-key-generator`.
-2. Download the RS clients with `run-tool client-downloader`.
+To get a local server instance up and running, follow these steps:
 
-   Warning: the latest clients are not guaranteed to match this repository. Keep the repository build and client build aligned.
-
-3. Put the original launcher in `./data/launchers/win/original.exe` from `C:\Program Files\Jagex\RuneScape Launcher\RuneScape.exe`.
-4. Copy `./tools/data/config/server.toml` to `./data/config/server.toml`, then adjust it as needed. The tracked sample
-   is `946`-first and defaults to the native `win64c` launcher path:
+1. **Generate RSA Keys**: Generate your server RSA keys with `run-tool rsa-key-generator`.
+2. **Download Clients**: Download the RS clients with `run-tool client-downloader`.
+   *Warning: The latest clients are not guaranteed to match this repository. Keep the repository build and client build aligned (Currently targeting 947).*
+3. **Launcher setup**: Put the original launcher in `./data/launchers/win/original.exe` from `C:\Program Files\Jagex\RuneScape Launcher\RuneScape.exe`.
+4. **Configuration**: Copy `./tools/data/config/server.toml` to `./data/config/server.toml`, then adjust it as needed. The tracked sample is configured for the active build (e.g., 947) and defaults to the native `win64c` launcher path:
 
    ```toml
    hostname = "127.0.0.1"
-   build = 946
+   build = 947
    configUrl = "http://127.0.0.1:8080/jav_config.ws?binaryType=6"
    ```
 
    `configUrl` is the URL the launcher should use to fetch `jav_config.ws`.
    `hostname` is the address your server binds to.
-   `binaryType=6` targets the `win64c` client, which is the default local `946` path in this fork.
+   `binaryType=6` targets the `win64c` client, which is the default local path in this fork.
 
-   The default fork config uses `8080`/`8443` for HTTP/HTTPS so the tools can run without privileged ports.
+   *Note: For more configuration details, check out [docs/configuration.md](docs/configuration.md).*
 
-5. Patch the client and launcher with `run-tool client-patcher`.
-6. Download the latest compatible cache with `run-tool cache-downloader`.
-7. Build and run the server once your cache, launcher, and protocol data are in place.
+5. **Patching**: Patch the client and launcher with `run-tool client-patcher`.
+6. **Game Cache**: Download the latest compatible cache with `run-tool cache-downloader` into the `data/cache` directory.
+7. **Database Requirements (TODO)**: OpenNXT relies on SQLite (`sqlite-jdbc`) for internal tooling/cache metadata, but the full setup requirements for persisting player data are still being mapped. Ensure you have the ability to run standard local filesystems.
+8. **Run**: Build and run the server once your cache, launcher, and protocol data are in place (`./gradlew build && ./gradlew run`).
